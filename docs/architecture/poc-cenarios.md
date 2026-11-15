@@ -30,7 +30,7 @@ Condições eliminatórias para indicar elegibilidade: AQ01 exige convergência 
 
 # 5\. Riscos, bloqueios e revisão humana
 
-Decisões aprovadas para a PoC: Yjs; exclusão prevalece sobre conexões concorrentes órfãs; snapshots BSON Binary em MongoDB self-hosted; JWT individual e autorização por documento com dois usuários. Permanecem sem validação experimental: convergência e integridade BPMN, recuperação após reinício, autorização efetiva, latência e durabilidade entre snapshots. Os ADRs refletem direção experimental aprovada, não arquitetura validada. Em caso de bloqueio, registrar evidências e prosseguir com cenários independentes.
+Decisões aprovadas para a PoC: Yjs; exclusão prevalece sobre conexões concorrentes órfãs; snapshots BSON Binary em MongoDB self-hosted; JWT individual e autorização por documento com dois usuários. A execução Sprint 3 registrou evidências para P01–P07, com P06 parcialmente determinado e limites específicos de amostra nos demais cenários; consulte a [síntese experimental](../evidence/sprint-3-summary.md) e os relatórios por etapa em `docs/evidence/`. Essas verificações não equivalem a uma validação geral da arquitetura: os ADRs continuam refletindo direção experimental aprovada, não arquitetura validada. A durabilidade entre snapshots, recuperação após falha abrupta, segurança de produção e cenários BPMN mais amplos permanecem fora do que foi demonstrado.
 
 # 6\. Referências e rastreabilidade
 
