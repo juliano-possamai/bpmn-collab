@@ -5,7 +5,7 @@ Academic proof of concept for evaluating a self-hosted collaborative BPMN archit
 ## Current structure
 
 - `apps/web`: TypeScript/Vite application with a bpmn-js modeler, a starter process, and BPMN XML import/export.
-- `apps/server`: minimal HTTP API with a health endpoint that checks its MongoDB connection.
+- `apps/server`: HTTP health API and a self-hosted Hocuspocus WebSocket server for Yjs collaboration.
 - `infra/docker`: development images for each application.
 - `docker-compose.yml`: frontend, backend, MongoDB, and a local persistent volume.
 - `docs/architecture`: ADRs and scenarios defined in Sprint 2.
@@ -30,6 +30,8 @@ docker compose up --build --detach
 
 The frontend status uses the Vite proxy to reach the backend. The backend becomes healthy only after it can ping MongoDB. The `mongo-data` volume preserves local database data when containers are restarted.
 
+To try collaboration, open the editor in two tabs using the same document name, for example <http://localhost:5173/?document=demo>. Rename the **Review request** task in one tab; the other tab should show the same name. A different `document` query value opens an isolated in-memory document. At this stage, only BPMN element names are synchronized, and the WebSocket endpoint has no JWT authorization or persistent storage.
+
 Stop the services while keeping the volume:
 
 ```powershell
@@ -49,14 +51,13 @@ The Playwright test container is started only with the `test` profile. Stage res
 
 ## Pinned dependencies in this foundation
 
-Direct npm dependencies are pinned in `package.json` and `package-lock.json`; container images use specific tags. Installed dependencies include TypeScript, tsx, Fastify, the official MongoDB driver, Vite, bpmn-js, and Playwright Test. Yjs, Hocuspocus, and JWT dependencies will be added in the stages that implement collaboration and access control.
+Direct npm dependencies are pinned in `package.json` and `package-lock.json`; container images use specific tags. Installed dependencies include TypeScript, tsx, Fastify, the official MongoDB driver, Vite, bpmn-js, Playwright Test, Yjs, and Hocuspocus. JWT dependencies will be added in the access-control stage.
 
 ## Next stages
 
-1. Synchronize a structured model with Yjs between two clients.
-2. Implement activity deletion precedence and orphan-connection removal; validate integrity and XML round-tripping.
-3. Add individual JWT authentication and server-side document authorization.
-4. Persist Yjs snapshots as BSON Binary in MongoDB and test recovery after a restart.
-5. Execute and document scenarios P01–P07 from `docs/architecture/poc-cenarios.md`.
+1. Expand synchronized BPMN operations and implement activity deletion precedence and orphan-connection removal; validate integrity and XML round-tripping.
+2. Add individual JWT authentication and server-side document authorization.
+3. Persist Yjs snapshots as BSON Binary in MongoDB and test recovery after a restart.
+4. Execute and document scenarios P01–P07 from `docs/architecture/poc-cenarios.md`.
 
-The editor stage validates basic BPMN editing and XML exchange. It does not yet validate collaboration, authentication/authorization, BPMN document persistence, or production security.
+The current editor and collaboration stages validate basic BPMN editing, XML exchange, and task-name synchronization for P01. They do not yet validate concurrent topology changes, the BPMN deletion policy, authentication/authorization, BPMN document persistence, or production security.

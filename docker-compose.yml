@@ -29,6 +29,7 @@ services:
       dockerfile: infra/docker/server.Dockerfile
     environment:
       PORT: "3000"
+      COLLABORATION_PORT: "1234"
       MONGODB_URI: mongodb://mongo:27017
     ports:
       - "3000:3000"

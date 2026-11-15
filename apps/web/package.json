@@ -9,7 +9,9 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "bpmn-js": "18.31.1"
+    "@hocuspocus/provider": "4.8.0",
+    "bpmn-js": "18.31.1",
+    "yjs": "13.6.33"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

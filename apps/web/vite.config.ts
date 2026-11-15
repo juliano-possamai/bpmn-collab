@@ -9,6 +9,11 @@ export default defineConfig({
         target: 'http://server:3000',
         rewrite: (path) => path.replace(/^\/api/, ''),
       },
+      '/collaboration': {
+        target: 'ws://server:1234',
+        ws: true,
+        rewrite: (path) => path.replace(/^\/collaboration/, '/'),
+      },
     },
   },
 });

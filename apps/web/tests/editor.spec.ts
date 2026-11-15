@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 test('renders, exports, and reimports the BPMN model', async ({ page }, testInfo) => {
@@ -50,6 +51,31 @@ test('allows editing a task name in the modeler', async ({ page }) => {
   await directEditor.press('Enter');
 
   await expect(page.locator('#canvas [data-element-id="Task_Review"]')).toContainText('Review request updated');
+});
+
+test('synchronizes a task name between clients without leaking it to another document', async ({ page }) => {
+  const documentName = `p01-${randomUUID()}`;
+  const secondClient = await page.context().newPage();
+  const isolatedClient = await page.context().newPage();
+
+  await Promise.all([
+    page.goto(`/?document=${documentName}`),
+    secondClient.goto(`/?document=${documentName}`),
+    isolatedClient.goto(`/?document=${documentName}-isolated`),
+  ]);
+
+  await expect(page.locator('#collaboration-status')).toHaveText('Connected and synchronized.');
+  await expect(secondClient.locator('#collaboration-status')).toHaveText('Connected and synchronized.');
+  await expect(isolatedClient.locator('#collaboration-status')).toHaveText('Connected and synchronized.');
+
+  await page.locator('#canvas [data-element-id="Task_Review"]').dblclick();
+  const directEditor = page.locator('.djs-direct-editing-content');
+  await expect(directEditor).toBeVisible();
+  await directEditor.fill('Shared review name');
+  await directEditor.press('Enter');
+
+  await expect(secondClient.locator('#canvas [data-element-id="Task_Review"]')).toContainText('Shared review name');
+  await expect(isolatedClient.locator('#canvas [data-element-id="Task_Review"]')).toContainText('Review request');
 });
 
 test('keeps an imported diagram when the starter diagram finishes loading later', async ({ page }) => {

@@ -8,7 +8,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@hocuspocus/server": "4.8.0",
     "fastify": "5.12.8",
-    "mongodb": "7.9.0"
+    "mongodb": "7.9.0",
+    "yjs": "13.6.33"
   }
 }

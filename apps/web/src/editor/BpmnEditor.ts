@@ -1,21 +1,26 @@
 import BpmnModeler from 'bpmn-js/lib/Modeler';
+import BpmnCollaboration from '../collaboration/BpmnCollaboration';
 
 export default class BpmnEditor {
   private readonly modeler: BpmnModeler;
   private readonly status: HTMLElement;
+  private readonly collaborationStatus: HTMLElement;
   private readonly importInput: HTMLInputElement;
   private readonly initialLoad: Promise<void>;
+  private collaboration: BpmnCollaboration | undefined;
 
   constructor(private readonly root: HTMLElement) {
     const canvas = root.querySelector<HTMLElement>('#canvas');
     const status = root.querySelector<HTMLElement>('#editor-status');
+    const collaborationStatus = root.querySelector<HTMLElement>('#collaboration-status');
     const importInput = root.querySelector<HTMLInputElement>('#import-file');
 
-    if (!canvas || !status || !importInput) {
+    if (!canvas || !status || !collaborationStatus || !importInput) {
       throw new Error('BPMN editor markup is incomplete.');
     }
 
     this.status = status;
+    this.collaborationStatus = collaborationStatus;
     this.importInput = importInput;
     this.modeler = new BpmnModeler({ container: canvas });
 
@@ -30,9 +35,17 @@ export default class BpmnEditor {
     });
 
     window.addEventListener('pagehide', (event) => {
-      if (!event.persisted) this.modeler.destroy();
+      if (!event.persisted) {
+        this.collaboration?.destroy();
+        this.modeler.destroy();
+      }
     });
     this.initialLoad = this.loadStarterDiagram();
+    void this.initialLoad.then(() => {
+      this.collaboration = new BpmnCollaboration(this.modeler, (message) => {
+        this.collaborationStatus.textContent = message;
+      });
+    });
   }
 
   private async loadStarterDiagram(): Promise<void> {
@@ -56,6 +69,7 @@ export default class BpmnEditor {
     try {
       await this.initialLoad;
       await this.replaceDiagram(await file.text());
+      this.collaboration?.syncLocalNames();
       this.setStatus('Diagram imported successfully.');
     } catch {
       this.setStatus('Could not import BPMN XML. Check that the file is valid.');
