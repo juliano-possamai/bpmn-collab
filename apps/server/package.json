@@ -1,0 +1,14 @@
+{
+  "name": "@tcc/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "fastify": "5.12.8",
+    "mongodb": "7.9.0"
+  }
+}
