@@ -22,6 +22,7 @@ services:
     environment:
       DEMO_ALICE_PASSWORD: ${DEMO_ALICE_PASSWORD:-alice-password}
       DEMO_BOB_PASSWORD: ${DEMO_BOB_PASSWORD:-bob-password}
+      MONGODB_URI: mongodb://mongo:27017
     depends_on:
       web:
         condition: service_healthy
@@ -34,6 +35,7 @@ services:
       PORT: "3000"
       COLLABORATION_PORT: "1234"
       MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DATABASE: bpmn_collab
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-this-before-sharing}
       JWT_ISSUER: bpmn-collab
       JWT_AUDIENCE: bpmn-collab

@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import fastifyJwt from '@fastify/jwt';
 import { MongoClient } from 'mongodb';
 import CollaborationWebSocketServer from './modules/collaboration/infrastructure/CollaborationWebSocketServer.js';
+import MongoYjsSnapshotStore from './modules/collaboration/infrastructure/MongoYjsSnapshotStore.js';
 import IdentityAccessService from './modules/identity-access/application/IdentityAccessService.js';
 import DemoIdentityRepository from './modules/identity-access/infrastructure/DemoIdentityRepository.js';
 import FastifyAccessTokenService from './modules/identity-access/infrastructure/FastifyAccessTokenService.js';
@@ -16,6 +17,7 @@ if (Buffer.byteLength(jwtSecret) < 32) {
 }
 
 const mongoClient = new MongoClient(mongoUrl, { serverSelectionTimeoutMS: 1500 });
+const databaseName = process.env.MONGODB_DATABASE ?? 'bpmn_collab';
 const app = Fastify({ logger: true });
 app.register(fastifyJwt, {
   secret: jwtSecret,
@@ -44,7 +46,9 @@ registerIdentityAccessRoutes(app, identityAccess);
 const collaborationServer = new CollaborationWebSocketServer(
   collaborationPort,
   identityAccess,
+  new MongoYjsSnapshotStore(mongoClient.db(databaseName).collection('yjs_snapshots')),
   (documentName) => app.log.warn({ documentName }, 'WebSocket authentication or document access denied.'),
+  (documentName, error) => app.log.error({ documentName, err: error }, 'Could not persist collaboration snapshot.'),
 );
 
 app.get('/health', async (_request, reply) => {
