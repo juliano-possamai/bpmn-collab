@@ -36,6 +36,67 @@ button:hover {
   background: #edf2f8;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+.login-panel {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.login-card {
+  display: grid;
+  width: min(100%, 380px);
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid #d9dee7;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(23 32 51 / 8%);
+}
+
+.login-card h1,
+.login-card p {
+  margin: 0;
+}
+
+.login-card h1 {
+  font-size: 20px;
+}
+
+.login-card > p {
+  color: #667085;
+  font-size: 13px;
+}
+
+.login-card label {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card input {
+  min-height: 40px;
+  border: 1px solid #b9c3d2;
+  border-radius: 6px;
+  padding: 0 10px;
+  font: inherit;
+}
+
+.login-card button {
+  margin-top: 8px;
+  background: #172033;
+  color: #fff;
+}
+
+#login-status {
+  min-height: 18px;
+  color: #b42318;
+}
+
 .app-shell {
   display: flex;
   height: 100vh;

@@ -103,6 +103,7 @@ export default class BpmnCollaboration {
   constructor(
     modeler: object,
     onStatus: (message: string) => void,
+    accessToken: string,
     documentName = getDocumentName(),
   ) {
     this.modeler = modeler as BpmnModelerBridge;
@@ -112,6 +113,10 @@ export default class BpmnCollaboration {
       url: `${protocol}//${window.location.host}/collaboration`,
       name: documentName,
       document: this.document,
+      token: accessToken,
+      onAuthenticationFailed: () => {
+        onStatus('Authentication failed or this account cannot access the document.');
+      },
       onStatus: ({ status }) => {
         if (status === 'connected') {
           onStatus(this.synchronized ? 'Connected and synchronized.' : 'Connected; synchronizing document…');

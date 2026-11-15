@@ -9,7 +9,7 @@ export default class BpmnEditor {
   private readonly initialLoad: Promise<void>;
   private collaboration: BpmnCollaboration | undefined;
 
-  constructor(private readonly root: HTMLElement) {
+  constructor(private readonly root: HTMLElement, private readonly accessToken: string) {
     const canvas = root.querySelector<HTMLElement>('#canvas');
     const status = root.querySelector<HTMLElement>('#editor-status');
     const collaborationStatus = root.querySelector<HTMLElement>('#collaboration-status');
@@ -44,8 +44,10 @@ export default class BpmnEditor {
     void this.initialLoad.then(() => {
       this.collaboration = new BpmnCollaboration(this.modeler, (message) => {
         this.collaborationStatus.textContent = message;
-      });
+      }, this.accessToken);
     });
+
+    root.querySelector('#sign-out-button')?.addEventListener('click', () => window.location.reload());
   }
 
   private async loadStarterDiagram(): Promise<void> {

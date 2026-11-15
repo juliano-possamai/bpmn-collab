@@ -6,7 +6,20 @@
     <title>Collaborative BPMN Editor · PoC</title>
   </head>
   <body>
-    <div class="app-shell" id="editor">
+    <main id="login-panel" class="login-panel">
+      <form id="login-form" class="login-card">
+        <h1>Sign in to BPMN Collab</h1>
+        <p>Use one of the two local PoC accounts.</p>
+        <label for="login-username">Username</label>
+        <input id="login-username" name="username" autocomplete="username" required />
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+        <button id="login-submit" type="submit">Sign in</button>
+        <p id="login-status" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+
+    <div class="app-shell" id="editor" hidden>
       <header class="app-header">
         <div class="app-title">
           <h1>BPMN Process Editor</h1>
@@ -16,6 +29,7 @@
           <button id="import-button" type="button">Import BPMN XML</button>
           <input id="import-file" type="file" accept=".bpmn,.xml,application/xml,text/xml" />
           <button id="export-button" type="button">Export BPMN XML</button>
+          <button id="sign-out-button" type="button">Sign out</button>
         </div>
       </header>
       <section class="editor-status-bar" aria-label="Editor status">
