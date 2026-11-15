@@ -71,6 +71,6 @@ Direct npm dependencies are pinned in `package.json` and `package-lock.json`; co
 
 ## Next stages
 
-1. Execute and document the remaining scenarios from `docs/architecture/poc-cenarios.md`; backend restart recovery is now covered.
+1. Consolidate the experimental results and limitations from `docs/evidence/`; repeat concurrency and latency runs if stronger evidence is needed for the academic evaluation.
 
-The current editor and collaboration stages validate basic BPMN editing, XML exchange, two-client synchronization of shape creation, movement, deletion, task names, and external event label positions, server-side JWT document authorization, BSON Binary snapshots, and recovery after a backend restart. They include a basic orphan sequence-flow cleanup policy and XML round-trip checks. Snapshot history and production security are not implemented or evaluated.
+The current editor and collaboration stages include browser checks for basic BPMN editing, XML exchange, two-client synchronization, concurrent shape movement, a deletion-versus-connection race, server-side JWT document authorization, BSON Binary snapshots, backend restart recovery, and a local 30-sample edit-to-render latency observation. The selected BPMN scenarios include orphan sequence-flow cleanup and XML round-trip checks. Snapshot history and production security are not implemented or evaluated. See [`docs/evidence`](docs/evidence/) for scenario coverage, measured results, and limitations.
