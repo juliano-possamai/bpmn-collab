@@ -1,29 +1,15 @@
-export type BpmnPoint = { x: number; y: number };
+export type BpmnGraphShape = { kind: 'shape'; id: string };
 
-export type BpmnShapeState = {
-  kind: 'shape';
-  id: string;
-  bpmnType: string;
-  name?: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
-
-export type BpmnConnectionState = {
+export type BpmnGraphConnection = {
   kind: 'connection';
   id: string;
-  bpmnType: string;
-  name?: string;
   sourceId: string;
   targetId: string;
-  waypoints: BpmnPoint[];
 };
 
-export type BpmnElementState = BpmnShapeState | BpmnConnectionState;
+export type BpmnGraphElement = BpmnGraphShape | BpmnGraphConnection;
 
-export function findOrphanConnectionIds(elements: Iterable<BpmnElementState>): string[] {
+export function findOrphanConnectionIds(elements: Iterable<BpmnGraphElement>): string[] {
   const states = [...elements];
   const shapeIds = new Set(states.filter(isShape).map(({ id }) => id));
 
@@ -33,10 +19,10 @@ export function findOrphanConnectionIds(elements: Iterable<BpmnElementState>): s
     .map(({ id }) => id);
 }
 
-function isShape(element: BpmnElementState): element is BpmnShapeState {
+function isShape(element: BpmnGraphElement): element is BpmnGraphShape {
   return element.kind === 'shape';
 }
 
-function isConnection(element: BpmnElementState): element is BpmnConnectionState {
+function isConnection(element: BpmnGraphElement): element is BpmnGraphConnection {
   return element.kind === 'connection';
 }

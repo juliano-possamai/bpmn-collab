@@ -6,6 +6,7 @@ Academic proof of concept for evaluating a self-hosted collaborative BPMN archit
 
 - `apps/web`: TypeScript/Vite application with a bpmn-js modeler, a starter process, and BPMN XML import/export.
 - `apps/server`: HTTP health API, a self-hosted Hocuspocus WebSocket server, and a modular identity/access slice for JWT login and document authorization.
+- The web collaboration layer keeps Yjs session coordination separate from bpmn-js graph mapping; the server integrity rule uses only the graph fields it needs.
 - `infra/docker`: development images for each application.
 - `docker-compose.yml`: frontend, backend, MongoDB, and a local persistent volume.
 - `docs/architecture`: ADRs and scenarios defined in Sprint 2.

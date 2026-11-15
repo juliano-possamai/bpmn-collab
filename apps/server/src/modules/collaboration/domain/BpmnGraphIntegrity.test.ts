@@ -1,28 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as Y from 'yjs';
-import { BpmnElementState, findOrphanConnectionIds } from './BpmnGraphIntegrity.js';
+import { BpmnGraphElement, findOrphanConnectionIds } from './BpmnGraphIntegrity.js';
 
-const start: BpmnElementState = {
-  kind: 'shape', id: 'Start_A', bpmnType: 'bpmn:StartEvent',
-  x: 100, y: 100, width: 36, height: 36,
-};
-const task: BpmnElementState = {
-  kind: 'shape', id: 'Task_A', bpmnType: 'bpmn:Task', name: 'Review',
-  x: 220, y: 78, width: 110, height: 80,
-};
-const end: BpmnElementState = {
-  kind: 'shape', id: 'End_A', bpmnType: 'bpmn:EndEvent',
-  x: 430, y: 100, width: 36, height: 36,
-};
+const start: BpmnGraphElement = { kind: 'shape', id: 'Start_A' };
+const task: BpmnGraphElement = { kind: 'shape', id: 'Task_A' };
+const end: BpmnGraphElement = { kind: 'shape', id: 'End_A' };
 
 test('finds connections whose source or target shape is missing', () => {
-  const states: BpmnElementState[] = [
+  const states: BpmnGraphElement[] = [
     start,
     end,
-    { kind: 'connection', id: 'Flow_Valid', bpmnType: 'bpmn:SequenceFlow', sourceId: start.id, targetId: end.id, waypoints: [] },
-    { kind: 'connection', id: 'Flow_Missing_Source', bpmnType: 'bpmn:SequenceFlow', sourceId: task.id, targetId: end.id, waypoints: [] },
-    { kind: 'connection', id: 'Flow_Missing_Target', bpmnType: 'bpmn:SequenceFlow', sourceId: start.id, targetId: 'Missing', waypoints: [] },
+    { kind: 'connection', id: 'Flow_Valid', sourceId: start.id, targetId: end.id },
+    { kind: 'connection', id: 'Flow_Missing_Source', sourceId: task.id, targetId: end.id },
+    { kind: 'connection', id: 'Flow_Missing_Target', sourceId: start.id, targetId: 'Missing' },
   ];
 
   assert.deepEqual(findOrphanConnectionIds(states), ['Flow_Missing_Source', 'Flow_Missing_Target']);
@@ -30,13 +21,12 @@ test('finds connections whose source or target shape is missing', () => {
 
 test('activity deletion wins over a concurrent connection creation and replicas converge', () => {
   const initialDoc = new Y.Doc();
-  const initialElements = initialDoc.getMap<BpmnElementState>('bpmn-elements');
+  const initialElements = initialDoc.getMap<BpmnGraphElement>('bpmn-elements');
   initialElements.set(start.id, start);
   initialElements.set(task.id, task);
   initialElements.set(end.id, end);
   initialElements.set('Flow_Start_Task', {
-    kind: 'connection', id: 'Flow_Start_Task', bpmnType: 'bpmn:SequenceFlow',
-    sourceId: start.id, targetId: task.id, waypoints: [],
+    kind: 'connection', id: 'Flow_Start_Task', sourceId: start.id, targetId: task.id,
   });
 
   const initialUpdate = Y.encodeStateAsUpdate(initialDoc);
@@ -45,17 +35,16 @@ test('activity deletion wins over a concurrent connection creation and replicas 
   Y.applyUpdate(deletingDoc, initialUpdate);
   Y.applyUpdate(creatingDoc, initialUpdate);
 
-  deletingDoc.getMap<BpmnElementState>('bpmn-elements').delete(task.id);
-  creatingDoc.getMap<BpmnElementState>('bpmn-elements').set('Flow_Concurrent', {
-    kind: 'connection', id: 'Flow_Concurrent', bpmnType: 'bpmn:SequenceFlow',
-    sourceId: task.id, targetId: end.id, waypoints: [],
+  deletingDoc.getMap<BpmnGraphElement>('bpmn-elements').delete(task.id);
+  creatingDoc.getMap<BpmnGraphElement>('bpmn-elements').set('Flow_Concurrent', {
+    kind: 'connection', id: 'Flow_Concurrent', sourceId: task.id, targetId: end.id,
   });
 
   Y.applyUpdate(deletingDoc, Y.encodeStateAsUpdate(creatingDoc));
   Y.applyUpdate(creatingDoc, Y.encodeStateAsUpdate(deletingDoc));
 
-  const deletingElements = deletingDoc.getMap<BpmnElementState>('bpmn-elements');
-  const creatingElements = creatingDoc.getMap<BpmnElementState>('bpmn-elements');
+  const deletingElements = deletingDoc.getMap<BpmnGraphElement>('bpmn-elements');
+  const creatingElements = creatingDoc.getMap<BpmnGraphElement>('bpmn-elements');
   const orphanIds = findOrphanConnectionIds(deletingElements.values());
   assert.deepEqual(orphanIds, ['Flow_Start_Task', 'Flow_Concurrent']);
 

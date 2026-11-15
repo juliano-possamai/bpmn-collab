@@ -1,7 +1,7 @@
 import { Server } from '@hocuspocus/server';
 import * as Y from 'yjs';
 import { CollaborationDocumentStore } from '../application/CollaborationDocumentStore.js';
-import { BpmnElementState, findOrphanConnectionIds } from '../domain/BpmnGraphIntegrity.js';
+import { BpmnGraphElement, findOrphanConnectionIds } from '../domain/BpmnGraphIntegrity.js';
 import IdentityAccessService from '../../identity-access/application/IdentityAccessService.js';
 
 export default class CollaborationWebSocketServer {
@@ -42,7 +42,7 @@ export default class CollaborationWebSocketServer {
         }
       },
       onChange: async ({ document }) => {
-        const elements = document.getMap<BpmnElementState>('bpmn-elements');
+        const elements = document.getMap<BpmnGraphElement>('bpmn-elements');
         const orphanIds = findOrphanConnectionIds(elements.values());
         if (orphanIds.length === 0) return;
 

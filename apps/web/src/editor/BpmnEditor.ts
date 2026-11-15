@@ -1,5 +1,7 @@
 import BpmnModeler from 'bpmn-js/lib/Modeler';
 import BpmnCollaboration from '../collaboration/BpmnCollaboration';
+import BpmnModelerAdapter from '../collaboration/BpmnModelerAdapter';
+import createHocuspocusProvider from '../collaboration/HocuspocusProviderFactory';
 
 export default class BpmnEditor {
   private readonly modeler: BpmnModeler;
@@ -42,9 +44,14 @@ export default class BpmnEditor {
     });
     this.initialLoad = this.loadStarterDiagram();
     void this.initialLoad.then(() => {
-      this.collaboration = new BpmnCollaboration(this.modeler, (message) => {
-        this.collaborationStatus.textContent = message;
-      }, this.accessToken);
+      this.collaboration = new BpmnCollaboration(
+        new BpmnModelerAdapter(this.modeler),
+        this.accessToken,
+        (message) => {
+          this.collaborationStatus.textContent = message;
+        },
+        createHocuspocusProvider,
+      );
     });
 
     root.querySelector('#sign-out-button')?.addEventListener('click', () => window.location.reload());
