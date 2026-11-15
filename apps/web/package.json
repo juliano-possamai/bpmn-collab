@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "bpmn-js": "18.31.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "vite": "8.3.8"
   }
 }

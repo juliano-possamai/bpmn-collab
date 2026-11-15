@@ -1,15 +1,23 @@
-const statusElement = document.querySelector<HTMLParagraphElement>('#backend-status');
+import BpmnEditor from './editor/BpmnEditor';
+import './editor/editor.css';
 
-if (statusElement) {
-  void (async () => {
-    try {
-      const response = await fetch('/api/health');
+const editorRoot = document.querySelector<HTMLElement>('#editor');
+
+if (editorRoot) {
+  new BpmnEditor(editorRoot);
+}
+
+const backendStatus = document.querySelector<HTMLParagraphElement>('#backend-status');
+
+if (backendStatus) {
+  void fetch('/api/health')
+    .then(async (response) => {
       const health = (await response.json()) as { status: string; database?: string };
-      statusElement.textContent = response.ok
+      backendStatus.textContent = response.ok
         ? `Backend: ${health.status}; MongoDB: ${health.database}`
         : 'Backend or MongoDB unavailable';
-    } catch {
-      statusElement.textContent = 'Could not reach the backend';
-    }
-  })();
+    })
+    .catch(() => {
+      backendStatus.textContent = 'Could not reach the backend';
+    });
 }

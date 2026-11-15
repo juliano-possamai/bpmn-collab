@@ -4,7 +4,7 @@ Academic proof of concept for evaluating a self-hosted collaborative BPMN archit
 
 ## Current structure
 
-- `apps/web`: TypeScript/Vite application. `bpmn-js` is installed; this stage shows a placeholder page and does not instantiate the modeler yet.
+- `apps/web`: TypeScript/Vite application with a bpmn-js modeler, a starter process, and BPMN XML import/export.
 - `apps/server`: minimal HTTP API with a health endpoint that checks its MongoDB connection.
 - `infra/docker`: development images for each application.
 - `docker-compose.yml`: frontend, backend, MongoDB, and a local persistent volume.
@@ -41,22 +41,22 @@ docker compose down
 ```powershell
 docker compose exec -T server npm run typecheck --workspace @tcc/server
 docker compose exec -T web npm run typecheck --workspace @tcc/web
+docker compose --profile test run --build --rm e2e
 docker compose ps
 ```
 
-Executed commands and observed limitations are recorded in [`docs/evidence/sprint-3-stage-1.md`](docs/evidence/sprint-3-stage-1.md).
+The Playwright test container is started only with the `test` profile. Stage results are recorded in [`docs/evidence`](docs/evidence/).
 
 ## Pinned dependencies in this foundation
 
-Direct npm dependencies are pinned in `package.json` and `package-lock.json`; container images use specific tags. Installed dependencies include TypeScript, tsx, Fastify, the official MongoDB driver, Vite, and bpmn-js. Yjs, Hocuspocus, and JWT dependencies will be added in the stages that implement collaboration and access control.
+Direct npm dependencies are pinned in `package.json` and `package-lock.json`; container images use specific tags. Installed dependencies include TypeScript, tsx, Fastify, the official MongoDB driver, Vite, bpmn-js, and Playwright Test. Yjs, Hocuspocus, and JWT dependencies will be added in the stages that implement collaboration and access control.
 
 ## Next stages
 
-1. Instantiate bpmn-js and validate BPMN XML import/export.
-2. Synchronize a structured model with Yjs between two clients.
-3. Implement activity deletion precedence and orphan-connection removal; validate integrity and XML round-tripping.
-4. Add individual JWT authentication and server-side document authorization.
-5. Persist Yjs snapshots as BSON Binary in MongoDB and test recovery after a restart.
-6. Execute and document scenarios P01–P07 from `docs/architecture/poc-cenarios.md`.
+1. Synchronize a structured model with Yjs between two clients.
+2. Implement activity deletion precedence and orphan-connection removal; validate integrity and XML round-tripping.
+3. Add individual JWT authentication and server-side document authorization.
+4. Persist Yjs snapshots as BSON Binary in MongoDB and test recovery after a restart.
+5. Execute and document scenarios P01–P07 from `docs/architecture/poc-cenarios.md`.
 
-This foundation does not yet validate collaboration, authentication/authorization, BPMN document persistence, or production security.
+The editor stage validates basic BPMN editing and XML exchange. It does not yet validate collaboration, authentication/authorization, BPMN document persistence, or production security.

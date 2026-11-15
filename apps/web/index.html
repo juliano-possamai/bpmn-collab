@@ -6,11 +6,24 @@
     <title>Collaborative BPMN Editor · PoC</title>
   </head>
   <body>
-    <main>
-      <h1>Collaborative BPMN Editor</h1>
-      <p>Sprint 3 experimental foundation.</p>
-      <p id="backend-status" role="status">Checking backend…</p>
-    </main>
+    <div class="app-shell" id="editor">
+      <header class="app-header">
+        <div class="app-title">
+          <h1>BPMN Process Editor</h1>
+          <p>Basic BPMN 2.0 editing and XML exchange</p>
+        </div>
+        <div class="app-actions">
+          <button id="import-button" type="button">Import BPMN XML</button>
+          <input id="import-file" type="file" accept=".bpmn,.xml,application/xml,text/xml" />
+          <button id="export-button" type="button">Export BPMN XML</button>
+        </div>
+      </header>
+      <section class="editor-status-bar" aria-label="Editor status">
+        <p id="editor-status" role="status" aria-live="polite">Loading BPMN diagram…</p>
+        <p id="backend-status" aria-live="polite">Checking backend…</p>
+      </section>
+      <main id="canvas" class="bpmn-canvas" aria-label="BPMN diagram canvas"></main>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
