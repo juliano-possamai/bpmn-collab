@@ -28,7 +28,7 @@ test('persists a collaboration document across a backend restart', async ({ page
 async function signIn(page: import('@playwright/test').Page): Promise<void> {
   await page.goto(`/?document=${documentName}`);
   await page.getByLabel('Username').fill('alice');
-  await page.getByLabel('Password').fill(process.env.DEMO_ALICE_PASSWORD ?? 'alice-password');
+  await page.getByLabel('Password').fill(process.env.DEMO_ALICE_PASSWORD ?? 'asdf000');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByRole('heading', { name: 'BPMN Process Editor' })).toBeVisible();
 }

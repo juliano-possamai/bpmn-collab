@@ -20,8 +20,8 @@ services:
       context: .
       dockerfile: infra/docker/e2e.Dockerfile
     environment:
-      DEMO_ALICE_PASSWORD: ${DEMO_ALICE_PASSWORD:-alice-password}
-      DEMO_BOB_PASSWORD: ${DEMO_BOB_PASSWORD:-bob-password}
+      DEMO_ALICE_PASSWORD: ${DEMO_ALICE_PASSWORD:-asdf000}
+      DEMO_BOB_PASSWORD: ${DEMO_BOB_PASSWORD:-asdf000}
       MONGODB_URI: mongodb://mongo:27017
     depends_on:
       web:
@@ -39,8 +39,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-this-before-sharing}
       JWT_ISSUER: bpmn-collab
       JWT_AUDIENCE: bpmn-collab
-      DEMO_ALICE_PASSWORD: ${DEMO_ALICE_PASSWORD:-alice-password}
-      DEMO_BOB_PASSWORD: ${DEMO_BOB_PASSWORD:-bob-password}
+      DEMO_ALICE_PASSWORD: ${DEMO_ALICE_PASSWORD:-asdf000}
+      DEMO_BOB_PASSWORD: ${DEMO_BOB_PASSWORD:-asdf000}
     ports:
       - "3000:3000"
     depends_on:

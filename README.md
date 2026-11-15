@@ -33,7 +33,7 @@ The frontend status uses the Vite proxy to reach the backend. The backend become
 
 ### Demo accounts
 
-The local PoC login accepts two demo accounts: `alice` / `alice-password` and `bob` / `bob-password`. Both can access `request-review`, `demo`, and `shared-demo`; `alice-private` is restricted to Alice and `bob-private` to Bob. Other document names are denied, apart from the `e2e-` namespace reserved for automated tests. Override the demo passwords and `JWT_SECRET` through an ignored `.env` file; `.env.example` shows the variable names. The Compose defaults are for local evaluation only.
+The local PoC login accepts two demo accounts: `alice` / `asdf000` and `bob` / `asdf000`. Both can access `request-review`, `demo`, and `shared-demo`; `alice-private` is restricted to Alice and `bob-private` to Bob. Other document names are denied, apart from the `e2e-` namespace reserved for automated tests. Override the demo passwords and `JWT_SECRET` through an ignored `.env` file; `.env.example` shows the variable names. The Compose defaults are for local evaluation only.
 
 To try collaboration, open the editor in two tabs using the same document name, for example <http://localhost:5173/?document=demo>, then sign in as Alice in one and Bob in the other. Rename or move a basic BPMN shape in one tab; the other tab should reflect the change, including the external label position for events. Import a BPMN diagram containing an added shape, or delete a shape, to check graph synchronization. A different allowed `document` query value opens a separate persisted Yjs document. The shared state currently covers basic shapes, external label positions, and sequence flows, with orphan sequence-flow cleanup. JWT document authorization and MongoDB snapshots are enabled.
 

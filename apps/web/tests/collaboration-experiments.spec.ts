@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const passwords: Record<string, string> = {
-  alice: process.env.DEMO_ALICE_PASSWORD ?? 'alice-password',
-  bob: process.env.DEMO_BOB_PASSWORD ?? 'bob-password',
+  alice: process.env.DEMO_ALICE_PASSWORD ?? 'asdf000',
+  bob: process.env.DEMO_BOB_PASSWORD ?? 'asdf000',
 };
 
 async function signIn(page: import('@playwright/test').Page, username: 'alice' | 'bob', documentName: string) {
