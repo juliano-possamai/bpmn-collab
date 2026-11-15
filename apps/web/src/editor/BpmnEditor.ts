@@ -69,7 +69,7 @@ export default class BpmnEditor {
     try {
       await this.initialLoad;
       await this.replaceDiagram(await file.text());
-      this.collaboration?.syncLocalNames();
+      this.collaboration?.syncLocalState();
       this.setStatus('Diagram imported successfully.');
     } catch {
       this.setStatus('Could not import BPMN XML. Check that the file is valid.');

@@ -1,4 +1,5 @@
 import { Server } from '@hocuspocus/server';
+import { BpmnElementState, findOrphanConnectionIds } from '../domain/BpmnGraphIntegrity.js';
 
 export default class CollaborationWebSocketServer {
   private server: Server | undefined;
@@ -11,6 +12,15 @@ export default class CollaborationWebSocketServer {
       name: 'bpmn-collab',
       port: this.port,
       quiet: true,
+      onChange: async ({ document }) => {
+        const elements = document.getMap<BpmnElementState>('bpmn-elements');
+        const orphanIds = findOrphanConnectionIds(elements.values());
+        if (orphanIds.length === 0) return;
+
+        document.transact(() => {
+          for (const orphanId of orphanIds) elements.delete(orphanId);
+        }, 'bpmn-integrity-reconciliation');
+      },
     });
 
     await this.server.listen();
