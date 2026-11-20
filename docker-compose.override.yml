@@ -1,0 +1,10 @@
+services:
+  web:
+    environment:
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+    volumes:
+      - ./apps/web:/workspace/apps/web
+
+  server:
+    volumes:
+      - ./apps/server:/workspace/apps/server

@@ -31,6 +31,14 @@ docker compose up --build --detach
 
 The frontend status uses the Vite proxy to reach the backend. The backend becomes healthy only after it can ping MongoDB. The `mongo-data` volume preserves local database data when containers are restarted.
 
+### Development hot reload
+
+Compose automatically loads `docker-compose.override.yml`. It mounts `apps/web` and `apps/server` into their development containers while keeping Node.js and installed dependencies inside Docker. Changes to frontend files use Vite HMR; changes to backend TypeScript files restart the server through `tsx watch`. Changes to package manifests or the lockfile still require rebuilding the images with `docker compose up --build --detach`.
+
+On Windows/WSL2, if Vite does not detect saved frontend changes, set `VITE_USE_POLLING=true` in the ignored `.env` file and recreate the web container with `docker compose up --detach --force-recreate web`. Polling checks files periodically and can use more CPU. The default is `false`.
+
+See [development hot reload evidence](docs/evidence/development-hot-reload.md) for the configuration check and runtime verification status.
+
 ### Demo accounts
 
 The local PoC login accepts two demo accounts: `alice` / `asdf000` and `bob` / `asdf000`. Both can access `request-review`, `demo`, and `shared-demo`; `alice-private` is restricted to Alice and `bob-private` to Bob. Other document names are denied, apart from the `e2e-` namespace reserved for automated tests. Override the demo passwords and `JWT_SECRET` through an ignored `.env` file; `.env.example` shows the variable names. The Compose defaults are for local evaluation only.
