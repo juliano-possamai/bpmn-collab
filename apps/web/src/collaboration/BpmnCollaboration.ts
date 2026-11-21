@@ -1,13 +1,20 @@
 import * as Y from 'yjs';
 import type { BpmnDiagramSynchronizer, BpmnElementState } from './BpmnDiagramSynchronizer';
 import type { CollaborationProvider, CollaborationProviderFactory } from './CollaborationProviderFactory';
+import {
+  createSharedBpmnElement,
+  migrateLegacyBpmnElements,
+  readSharedBpmnElement,
+  updateSharedBpmnElement,
+} from './BpmnSharedState';
 
 const LOCAL_ORIGIN = Symbol('local-bpmn-edit');
 
 export default class BpmnCollaboration {
   private readonly document = new Y.Doc();
-  private readonly elements = this.document.getMap<BpmnElementState>('bpmn-elements');
+  private readonly elements = this.document.getMap<unknown>('bpmn-elements');
   private readonly provider: CollaborationProvider;
+  private lastLocalStates = new Map<string, BpmnElementState>();
   private initialized = false;
   private synchronized = false;
   private publishingLocalChanges = false;
@@ -53,23 +60,29 @@ export default class BpmnCollaboration {
 
     this.synchronizingLocalState = true;
     try {
-      this.diagram.moveExternalLabelsWithShapes(this.elements.values());
+      this.diagram.moveExternalLabelsWithShapes(this.lastLocalStates.values());
       const states = this.diagram.captureState();
-      const currentIds = new Set(states.map(({ id }) => id));
+      const statesById = new Map(states.map((state) => [state.id, state]));
 
       this.publishingLocalChanges = true;
       try {
         this.document.transact(() => {
           for (const state of states) {
-            if (JSON.stringify(this.elements.get(state.id)) !== JSON.stringify(state)) {
-              this.elements.set(state.id, state);
+            const previous = this.lastLocalStates.get(state.id);
+            const shared = this.elements.get(state.id);
+
+            if (!previous || !(shared instanceof Y.Map)) {
+              this.elements.set(state.id, createSharedBpmnElement(state));
+            } else {
+              updateSharedBpmnElement(shared, previous, state);
             }
           }
 
           for (const id of this.elements.keys()) {
-            if (!currentIds.has(id)) this.elements.delete(id);
+            if (!statesById.has(id)) this.elements.delete(id);
           }
         }, LOCAL_ORIGIN);
+        this.lastLocalStates = statesById;
       } finally {
         this.publishingLocalChanges = false;
       }
@@ -79,7 +92,7 @@ export default class BpmnCollaboration {
   }
 
   destroy(): void {
-    this.elements.unobserve(this.onSharedStateChanged);
+    this.elements.unobserveDeep(this.onSharedStateChanged);
     this.diagram.offChange(this.onCommandStackChanged);
     this.provider.destroy();
     this.document.destroy();
@@ -88,8 +101,15 @@ export default class BpmnCollaboration {
   private handleInitialSync(): void {
     if (this.initialized) return;
     this.initialized = true;
-    this.elements.observe(this.onSharedStateChanged);
+    this.elements.observeDeep(this.onSharedStateChanged);
     this.diagram.onChange(this.onCommandStackChanged);
+
+    this.publishingLocalChanges = true;
+    try {
+      this.document.transact(() => migrateLegacyBpmnElements(this.elements));
+    } finally {
+      this.publishingLocalChanges = false;
+    }
 
     if (this.elements.size === 0) {
       this.syncLocalState();
@@ -110,7 +130,11 @@ export default class BpmnCollaboration {
   private applySharedState(): void {
     this.applyingSharedState = true;
     try {
-      this.diagram.applyState(this.elements.values());
+      const states = [...this.elements.values()]
+        .map(readSharedBpmnElement)
+        .filter((state): state is BpmnElementState => state !== undefined);
+      this.diagram.applyState(states);
+      this.lastLocalStates = new Map(this.diagram.captureState().map((state) => [state.id, state]));
     } finally {
       this.applyingSharedState = false;
     }

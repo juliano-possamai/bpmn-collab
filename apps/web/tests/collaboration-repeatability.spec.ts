@@ -386,6 +386,8 @@ test('P02 records convergence and field preservation for concurrent edits on the
           task!.bounds![0] !== originalBounds![0] || task!.bounds![1] !== originalBounds![1]
         ),
       };
+      expect(result.renamePreserved, `P02 same-element attempt ${attempt} lost the rename`).toBe(true);
+      expect(result.movePreserved, `P02 same-element attempt ${attempt} lost the move`).toBe(true);
       results.push(result);
     }
   } finally {
@@ -394,6 +396,64 @@ test('P02 records convergence and field preservation for concurrent edits on the
 
   console.log(`P02_SAME_ELEMENT=${JSON.stringify(results)}`);
   await attachResults(testInfo, 'p02-same-element-results.json', results);
+});
+
+test('P02 preserves an acknowledged rename when another client moves the same element', async ({ browser }, testInfo) => {
+  test.setTimeout(240_000);
+  const clients = await openClients(browser);
+  const results: Array<{ attempt: number; name: string; bounds: number[] | null }> = [];
+
+  try {
+    for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+      const documentName = `e2e-p02-sequential-${randomUUID()}`;
+      await Promise.all([
+        signIn(clients.alice, 'alice', documentName),
+        signIn(clients.bob, 'bob', documentName),
+      ]);
+
+      const starterXml = await readFile(new URL('../public/starter.bpmn', import.meta.url), 'utf8');
+      const initial = await structuredState(clients.alice, starterXml);
+      const originalBounds = initial.nodes.find((node) => node.id === 'Task_Review')?.bounds;
+      expect(originalBounds).not.toBeNull();
+
+      const expectedName = `Acknowledged rename ${attempt}`;
+      await renameTask(clients.alice, 'Task_Review', expectedName);
+      await expect(clients.bob.locator('#canvas [data-element-id="Task_Review"]')).toContainText(expectedName);
+      await drag(clients.bob, 'Task_Review', 70, 35);
+
+      await expect.poll(async () => {
+        const [aliceTask, bobTask] = await Promise.all([
+          clients.alice.locator('#canvas [data-element-id="Task_Review"]').boundingBox(),
+          clients.bob.locator('#canvas [data-element-id="Task_Review"]').boundingBox(),
+        ]);
+        const [aliceName, bobName] = await Promise.all([
+          clients.alice.locator('#canvas [data-element-id="Task_Review"]').textContent(),
+          clients.bob.locator('#canvas [data-element-id="Task_Review"]').textContent(),
+        ]);
+        return Boolean(aliceTask && bobTask && Math.abs(aliceTask.x - bobTask.x) < 1 &&
+          Math.abs(aliceTask.y - bobTask.y) < 1 && aliceName === expectedName && bobName === expectedName);
+      }).toBe(true);
+
+      const [aliceXml, bobXml] = await Promise.all([
+        exportXml(clients.alice, testInfo, `p02-sequential-${attempt}-alice.bpmn`),
+        exportXml(clients.bob, testInfo, `p02-sequential-${attempt}-bob.bpmn`),
+      ]);
+      const [aliceState, bobState] = await Promise.all([
+        structuredState(clients.alice, aliceXml),
+        structuredState(clients.bob, bobXml),
+      ]);
+      expect(aliceState, `P02 sequential attempt ${attempt} did not converge`).toEqual(bobState);
+      const task = aliceState.nodes.find((node) => node.id === 'Task_Review');
+      expect(task?.name).toBe(expectedName);
+      expect(task?.bounds).not.toEqual(originalBounds);
+      results.push({ attempt, name: task!.name, bounds: task!.bounds });
+    }
+  } finally {
+    await closeClients(clients);
+  }
+
+  console.log(`P02_SEQUENTIAL_EDITS=${JSON.stringify(results)}`);
+  await attachResults(testInfo, 'p02-sequential-edits-results.json', results);
 });
 
 test('P03 repeats live connection creation against activity deletion and BPMN XML round-trip', async ({ browser }, testInfo) => {
